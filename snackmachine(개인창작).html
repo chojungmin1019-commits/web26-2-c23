@@ -564,8 +564,6 @@ footer {
                     <label for="quantity">구매 수량</label>
                     <select id="quantity">
                         <option value="1">1개</option>
-                        <option value="2">2개</option>
-                        <option value="3">3개</option>
                     </select>
                 </div>
 
@@ -640,7 +638,6 @@ footer {
                     <textarea id="reviewText"
                               placeholder="자판기 이용후기를 작성해 주세요."></textarea>
 
-                    <!-- 실시간 글자 수 표시 -->
                     <div id="reviewCount">0 / 200자</div>
 
                     <button type="submit" class="action-btn">
@@ -756,10 +753,35 @@ $(document).ready(function() {
     }
 
 
+    // 선택한 상품의 재고에 맞춰 구매 수량 선택지를 변경하는 함수
+    function updateQuantityOptions() {
+
+        $("#quantity").empty();
+
+        if (selectedProduct && selectedProduct.stock > 0) {
+
+            for (let i = 1; i <= selectedProduct.stock; i++) {
+
+                $("#quantity").append(
+                    `<option value="${i}">${i}개</option>`
+                );
+
+            }
+
+        } else {
+
+            $("#quantity").append(
+                '<option value="1">1개</option>'
+            );
+
+        }
+
+    }
+
+
     // 보유 금액과 결제 금액 표시 함수
     function updateDisplay() {
 
-        // 현금 보유 금액 표시
         $("#balance").text(
             balance.toLocaleString() + "원"
         );
@@ -770,15 +792,12 @@ $(document).ready(function() {
 
             const total = selectedProduct.price * quantity;
 
-            // 선택 상품 표시
             $("#selectedName").text(selectedProduct.name);
 
-            // 현금 결제 금액
             $("#totalPrice").text(
                 total.toLocaleString() + "원"
             );
 
-            // 카드 결제 금액
             $("#cardTotalPrice").text(
                 total.toLocaleString() + "원"
             );
@@ -850,25 +869,30 @@ $(document).ready(function() {
 
         const id = Number($(this).data("id"));
 
-        selectedProduct = products.find(function(product) {
+        const clickedProduct = products.find(function(product) {
 
             return product.id === id;
 
         });
 
-        if (selectedProduct.stock === 0) {
+        // 품절 상품을 클릭하면 경고창 표시
+        if (clickedProduct.stock === 0) {
 
-            $("#display").text("해당 상품은 품절되었습니다!");
+            alert("해당 상품은 품절되어 구매 불가합니다!");
 
-            selectedProduct = null;
-
-        } else {
-
-            $("#display").text(
-                selectedProduct.name + " 선택 완료!"
-            );
+            return;
 
         }
+
+        // 재고가 있는 상품만 선택
+        selectedProduct = clickedProduct;
+
+        $("#display").text(
+            selectedProduct.name + " 선택 완료!"
+        );
+
+        // 상품 재고에 맞춰 수량 선택지 갱신
+        updateQuantityOptions();
 
         renderProducts();
 
@@ -916,7 +940,6 @@ $(document).ready(function() {
     // 현금 투입 버튼
     $(".money-btn").on("click", function() {
 
-        // 카드 모드에서는 현금 투입 불가
         if (paymentMethod !== "cash") {
 
             return;
@@ -1035,6 +1058,9 @@ $(document).ready(function() {
         }
 
 
+        // 구매 후 남은 재고에 맞춰 수량 선택지 갱신
+        updateQuantityOptions();
+
         renderProducts();
 
         updateDisplay();
@@ -1074,7 +1100,6 @@ $(document).ready(function() {
     // 잔돈 반환 버튼
     $("#returnBtn").on("click", function() {
 
-        // 현금 결제에서만 잔돈 반환 가능
         if (paymentMethod !== "cash") {
 
             return;
@@ -1203,6 +1228,8 @@ $(document).ready(function() {
 
     // 최초 실행
     renderProducts();
+
+    updateQuantityOptions();
 
     updateDisplay();
 
