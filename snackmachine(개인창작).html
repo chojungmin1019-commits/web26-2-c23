@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공학관 8층 까까자판기</title>
+
+<script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "맑은 고딕", sans-serif;
+    background: #fff5e9;
+    color: #49372e;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+}
+
+#wrap {
+    width: 1100px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(80, 50, 30, 0.12);
+}
+
+/* 헤더 */
+header {
+    padding: 35px;
+    text-align: center;
+    background: #ffd8a8;
+}
+
+header h1 {
+    font-size: 34px;
+    color: #80451e;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #795b47;
+    line-height: 1.7;
+}
+
+/* 메뉴 */
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 45px;
+    padding: 18px;
+    background: #fff0dc;
+    border-bottom: 2px solid #f3d4b4;
+}
+
+nav a {
+    text-decoration: none;
+    color: #70472e;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #e57d35;
+}
+
+/* 드롭다운 */
+.menu-item {
+    position: relative;
+}
+
+.dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -15px;
+    width: 130px;
+    padding: 8px 0;
+    background: white;
+    border: 1px solid #f0d2b5;
+    border-radius: 10px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.12);
+    z-index: 100;
+}
+
+.menu-item:hover .dropdown {
+    display: block;
+}
+
+.dropdown a {
+    display: block;
+    padding: 10px 15px;
+    font-size: 14px;
+}
+
+.dropdown a:hover {
+    background: #fff2e2;
+}
+
+/* 메인 */
+#main {
+    display: flex;
+    gap: 25px;
+    padding: 30px;
+}
+
+#machine-area {
+    width: 700px;
+}
+
+.section-title {
+    margin-bottom: 18px;
+    color: #80451e;
+}
+
+/* 자판기 */
+#machine {
+    padding: 22px;
+    background: #e9e9e9;
+    border: 8px solid #b8b8b8;
+    border-radius: 20px;
+    box-shadow: inset 0 0 10px #aaa;
+}
+
+.machine-top {
+    text-align: center;
+    background: #8c5b42;
+    color: white;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+/* 상품 목록 */
+#productList {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.product {
+    padding: 13px 8px;
+    text-align: center;
+    background: white;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.product:hover {
+    border-color: #f3a45b;
+    transform: translateY(-3px);
+}
+
+.product.selected {
+    border: 3px solid #ed8c3d;
+    background: #fff3e5;
+}
+
+.product .emoji {
+    font-size: 38px;
+    margin-bottom: 7px;
+}
+
+.product .name {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.product .price {
+    color: #e0782d;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.stock {
+    margin-top: 7px;
+    font-size: 12px;
+    color: #777;
+}
+
+.soldout {
+    color: #e34d4d;
+    font-weight: bold;
+}
+
+/* 상품 배출구 */
+.machine-bottom {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.outlet {
+    width: 230px;
+    min-height: 100px;
+    padding: 15px;
+    background: #555;
+    border: 7px solid #999;
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+}
+
+.outlet .emoji {
+    font-size: 30px;
+    margin-top: 8px;
+}
+
+#outletMessage {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.machine-logo {
+    font-size: 40px;
+}
+
+/* 상품 종류 필터 */
+.filter-area {
+    display: none;
+    gap: 10px;
+    margin: 25px 0 15px;
+}
+
+.filter-area select {
+    padding: 11px;
+    border: 1px solid #e2c9b2;
+    border-radius: 8px;
+    outline: none;
+}
+
+/* 자판기 조작부 */
+#control {
+    margin-top: 20px;
+    padding: 22px;
+    background: #fff2e2;
+    border-radius: 15px;
+    border: 1px solid #f0d2b5;
+}
+
+#display {
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #4d594b;
+    color: #c8ff9e;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+/* 결제 방식 선택 */
+.payment-methods {
+    display: flex;
+    gap: 10px;
+    margin: 12px 0 18px;
+}
+
+.payment-method-btn {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #e5c5a5;
+    border-radius: 9px;
+    background: white;
+    color: #70472e;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.payment-method-btn.active {
+    background: #e98a47;
+    border-color: #cf6c2c;
+    color: white;
+}
+
+.payment-method-btn:hover {
+    border-color: #e98a47;
+}
+
+/* 조작부 행 */
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+}
+
+.control-row label {
+    font-weight: bold;
+    width: 85px;
+}
+
+#quantity {
+    padding: 8px;
+    border: 1px solid #d9b99b;
+    border-radius: 6px;
+}
+
+/* 버튼 */
+.money-btn, .action-btn {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.money-btn {
+    background: #f8c96b;
+    color: #67451e;
+}
+
+.action-btn {
+    background: #e98a47;
+    color: white;
+}
+
+.action-btn:hover {
+    background: #cf6c2c;
+}
+
+.money-btn:hover {
+    background: #f1b94b;
+}
+
+#balance, #totalPrice, #cardTotalPrice {
+    font-weight: bold;
+    color: #d66b2d;
+}
+
+/* 카드 결제 영역 */
+#cardPaymentArea {
+    display: none;
+}
+
+/* 사이드바 */
+aside {
+    width: 290px;
+}
+
+.side-box {
+    background: #fff7ed;
+    border: 1px solid #f0ddc8;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.side-box h3 {
+    margin-bottom: 15px;
+    color: #94572e;
+    border-bottom: 2px solid #f2d5b7;
+    padding-bottom: 10px;
+}
+
+.side-box p {
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+/* 후기 */
+#reviewForm input,
+#reviewForm textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #e1cbb7;
+    border-radius: 7px;
+}
+
+#reviewForm textarea {
+    resize: vertical;
+    height: 75px;
+}
+
+/* 리뷰 글자 수 */
+#reviewCount {
+    text-align: right;
+    font-size: 12px;
+    color: #8a7565;
+    margin-top: -5px;
+    margin-bottom: 10px;
+}
+
+#reviewList {
+    margin-top: 15px;
+}
+
+.review-item {
+    padding: 12px;
+    margin-top: 10px;
+    background: white;
+    border-radius: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* 푸터 */
+footer {
+    text-align: center;
+    padding: 22px;
+    background: #ffe4c6;
+    color: #79543a;
+    font-size: 13px;
+}
+
+/* 반응형 */
+@media (max-width: 1150px) {
+    #wrap {
+        width: 95%;
+    }
+
+    #main {
+        flex-direction: column;
+    }
+
+    #machine-area, aside {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="wrap">
+
+    <!-- 헤더 -->
+    <header>
+        <h1>🥐🍙공학관 8층에 있었음좋겠는 까까자판기🍪🍫🍬🧃</h1>
+        <p>학교까지 오느라 수업시작도 전에 아사할 위기에 처한 사람들을 구원하기 위해 만든 자판기 페이지입니다-!</p><br>
+        <p>give me the 간식</p>
+    </header>
+
+    <!-- 메뉴 -->
+    <nav>
+        <a href="#machine">자판기</a>
+
+        <div class="menu-item">
+            <a href="#machine">상품 종류 ▼</a>
+
+            <div class="dropdown">
+                <a href="#machine" class="category-link" data-category="과자">🥨 과자</a>
+                <a href="#machine" class="category-link" data-category="젤리">🐛 젤리</a>
+                <a href="#machine" class="category-link" data-category="초콜릿">🍫 초콜릿</a>
+                <a href="#machine" class="category-link" data-category="빵">🍞 빵</a>
+                <a href="#machine" class="category-link" data-category="삼각김밥">🍙 삼각김밥</a>
+                <a href="#machine" class="category-link" data-category="음료">🥤 음료</a>
+                <a href="#machine" class="category-link" data-category="전체">전체 상품</a>
+            </div>
+        </div>
+
+        <a href="#control">구매하기</a>
+        <a href="#review">리뷰</a>
+    </nav>
+
+    <div id="main">
+
+        <section id="machine-area">
+
+            <h2 class="section-title">🌟 구원 for hungry guy 🌠✨</h2>
+
+            <!-- 자판기 본체 -->
+            <div id="machine">
+
+                <div class="machine-top">
+                    ★ IT'S GGAGGA TIME ★
+                </div>
+
+                <!-- 상품 목록 -->
+                <div id="productList"></div>
+
+                <!-- 상품 배출구 -->
+                <div class="machine-bottom">
+                    <div class="machine-logo"></div>
+
+                    <div class="outlet">
+                        <strong>▼ 상품 배출구 ▼</strong>
+                        <div class="emoji" id="outletEmoji">🕳️</div>
+                        <div id="outletMessage">! 구매한 상품이 여기로 나와요 !</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 상품 종류 선택 -->
+            <div class="filter-area">
+                <select id="categoryFilter">
+                    <option value="전체">전체 상품</option>
+                    <option value="과자">과자</option>
+                    <option value="젤리">젤리</option>
+                    <option value="초콜릿">초콜릿</option>
+                    <option value="빵">빵</option>
+                    <option value="삼각김밥">삼각김밥</option>
+                    <option value="음료">음료</option>
+                </select>
+            </div>
+
+            <!-- 결제 단말기 -->
+            <div id="control">
+
+                <div id="display">결제 단말기</div>
+
+                <!-- 결제 방식 선택 -->
+                <div class="control-row">
+                    <label>결제 방식</label>
+                </div>
+
+                <div class="payment-methods">
+                    <button type="button"
+                            class="payment-method-btn active"
+                            id="cashModeBtn">
+                        💵 현금결제
+                    </button>
+
+                    <button type="button"
+                            class="payment-method-btn"
+                            id="cardModeBtn">
+                        💳 카드결제
+                    </button>
+                </div>
+
+                <!-- 현금 결제 영역 -->
+                <div id="cashPaymentArea">
+
+                    <div class="control-row">
+                        <label>보유 금액</label>
+                        <span id="balance">0원</span>
+                    </div>
+
+                    <div class="control-row">
+                        <label>현금 투입</label>
+                        <button class="money-btn" data-money="500">500원</button>
+                        <button class="money-btn" data-money="1000">1000원</button>
+                        <button class="money-btn" data-money="5000">5000원</button>
+                    </div>
+
+                </div>
+
+                <!-- 구매 상품 -->
+                <div class="control-row">
+                    <label>구매 상품</label>
+                    <span id="selectedName">선택된 상품 없음</span>
+                </div>
+
+                <!-- 구매 수량 -->
+                <div class="control-row">
+                    <label for="quantity">구매 수량</label>
+                    <select id="quantity">
+                        <option value="1">1개</option>
+                        <option value="2">2개</option>
+                        <option value="3">3개</option>
+                    </select>
+                </div>
+
+                <!-- 현금 결제 영역 -->
+                <div id="cashPaymentArea2">
+
+                    <div class="control-row">
+                        <label>결제 금액</label>
+                        <span id="totalPrice">0원</span>
+                    </div>
+
+                    <div class="control-row">
+                        <button class="action-btn" id="buyBtn">
+                            🛒 구매하기
+                        </button>
+
+                        <button class="action-btn" id="returnBtn">
+                            💰 잔돈반환
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- 카드 결제 영역 -->
+                <div id="cardPaymentArea">
+
+                    <div class="control-row">
+                        <label>결제 금액</label>
+                        <span id="cardTotalPrice">0원</span>
+                    </div>
+
+                    <div class="control-row">
+                        <button class="action-btn" id="cardBuyBtn">
+                            💳 구매하기
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 사이드바 -->
+        <aside>
+
+            <!-- 이용 안내 -->
+            <div class="side-box">
+                <h3>📢 자판기 이용안내</h3>
+                <p>
+                    ① 원하는 상품을 선택하세요.<br>
+                    ② 결제방식을 선택하세요.<br>
+                    ③ 수량을 선택하고 구매 버튼을 누르세요!<br><br>
+                    ( 재고가 없으면 품절됩니다.)
+                </p>
+            </div>
+
+            <!-- 구매 내역 -->
+            <div class="side-box">
+                <h3>🧾 구매 내역</h3>
+                <div id="purchaseList">아직 구매 내역이 없어요.</div>
+            </div>
+
+            <!-- 리뷰 -->
+            <div class="side-box" id="review">
+                <h3>💬 리뷰 남기기</h3>
+
+                <form id="reviewForm">
+                    <input type="text" id="reviewName"
+                           placeholder="이름(2~10자)">
+
+                    <textarea id="reviewText"
+                              placeholder="자판기 이용후기를 작성해 주세요."></textarea>
+
+                    <!-- 실시간 글자 수 표시 -->
+                    <div id="reviewCount">0 / 200자</div>
+
+                    <button type="submit" class="action-btn">
+                        후기 등록
+                    </button>
+                </form>
+
+                <div id="reviewList">
+                    아직 후기가 없습니다ㅠㅡㅠ
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- 푸터 -->
+    <footer>
+        GGAGGA MACHINE | 맛있는 하루 보내세요 🍪
+    </footer>
+
+</div>
+
+<script>
+$(document).ready(function() {
+
+    // 상품 정보
+    const products = [
+
+        { id: 1, name: "포카칩", category: "과자", emoji: "🥔", price: 1700, stock: 7 },
+        { id: 2, name: "바나나킥", category: "과자", emoji: "🍌", price: 1700, stock: 9 },
+        { id: 3, name: "미쯔", category: "과자", emoji: "▣▣", price: 1000, stock: 6 },
+
+        { id: 4, name: "하리보", category: "젤리", emoji: "ʕ•ᴥ•ʔ", price: 1200, stock: 10 },
+        { id: 5, name: "마이구미", category: "젤리", emoji: "🍇", price: 1000, stock: 11 },
+        { id: 6, name: "왕꿈틀이", category: "젤리", emoji: "🐛", price: 1500, stock: 14 },
+
+        { id: 7, name: "트윅스", category: "초콜릿", emoji: "🤎", price: 1700, stock: 17 },
+        { id: 8, name: "허쉬쿠키앤크림", category: "초콜릿", emoji: "💘", price: 1800, stock: 12 },
+        { id: 9, name: "크런키", category: "초콜릿", emoji: "🍫", price: 1500, stock: 11 },
+
+        { id: 10, name: "크루아상", category: "빵", emoji: "🥐", price: 1700, stock: 8 },
+        { id: 11, name: "와플", category: "빵", emoji: "🧇", price: 1500, stock: 3 },
+        { id: 12, name: "슈크림빵", category: "빵", emoji: "🥯", price: 1500, stock: 9 },
+
+        { id: 13, name: "참치마요", category: "삼각김밥", emoji: "🍙", price: 1200, stock: 21 },
+        { id: 14, name: "스팸김치볶음밥", category: "삼각김밥", emoji: "🍘", price: 1400, stock: 18 },
+        { id: 15, name: "전주비빔", category: "삼각김밥", emoji: "🥗", price: 1300, stock: 13 },
+
+        { id: 16, name: "생수", category: "음료", emoji: "💧", price: 1000, stock: 14 },
+        { id: 17, name: "이프로", category: "음료", emoji: "🍑", price: 1200, stock: 12 },
+        { id: 18, name: "바나나우유", category: "음료", emoji: "🥛", price: 1400, stock: 9 }
+
+    ];
+
+
+    // 변수 선언
+    let balance = 0;
+    let selectedProduct = null;
+    let purchaseHistory = [];
+
+    // 기본 결제 방식은 현금
+    let paymentMethod = "cash";
+
+
+    // 상품 목록 출력 함수
+    function renderProducts() {
+
+        const category = $("#categoryFilter").val();
+
+        const filtered = products.filter(function(product) {
+
+            return category === "전체" ||
+                   product.category === category;
+
+        });
+
+        $("#productList").empty();
+
+        filtered.forEach(function(product) {
+
+            const isSelected =
+                selectedProduct &&
+                selectedProduct.id === product.id;
+
+            const stockText = product.stock > 0
+                ? "재고 " + product.stock + "개"
+                : "품절";
+
+            const card = `
+                <div class="product ${isSelected ? "selected" : ""}"
+                     data-id="${product.id}">
+
+                    <div class="emoji">${product.emoji}</div>
+
+                    <div class="name">${product.name}</div>
+
+                    <div class="price">
+                        ${product.price.toLocaleString()}원
+                    </div>
+
+                    <div class="stock ${product.stock === 0 ? "soldout" : ""}">
+                        ${stockText}
+                    </div>
+
+                </div>
+            `;
+
+            $("#productList").append(card);
+
+        });
+
+    }
+
+
+    // 보유 금액과 결제 금액 표시 함수
+    function updateDisplay() {
+
+        // 현금 보유 금액 표시
+        $("#balance").text(
+            balance.toLocaleString() + "원"
+        );
+
+        if (selectedProduct) {
+
+            const quantity = Number($("#quantity").val());
+
+            const total = selectedProduct.price * quantity;
+
+            // 선택 상품 표시
+            $("#selectedName").text(selectedProduct.name);
+
+            // 현금 결제 금액
+            $("#totalPrice").text(
+                total.toLocaleString() + "원"
+            );
+
+            // 카드 결제 금액
+            $("#cardTotalPrice").text(
+                total.toLocaleString() + "원"
+            );
+
+        } else {
+
+            $("#selectedName").text("선택된 상품 없음");
+
+            $("#totalPrice").text("0원");
+
+            $("#cardTotalPrice").text("0원");
+
+        }
+
+    }
+
+
+    // [click] 현금 결제 버튼
+    // 현금 결제 모드로 변경
+    $("#cashModeBtn").on("click", function() {
+
+        paymentMethod = "cash";
+
+        $("#cashModeBtn").addClass("active");
+
+        $("#cardModeBtn").removeClass("active");
+
+        $("#cashPaymentArea").show();
+
+        $("#cashPaymentArea2").show();
+
+        $("#cardPaymentArea").hide();
+
+        $("#display").text(
+            "현금 결제를 선택했습니다. 금액을 넣어 주세요."
+        );
+
+    });
+
+
+    // [click] 카드 결제 버튼
+    // 카드 결제 모드로 변경
+    $("#cardModeBtn").on("click", function() {
+
+        paymentMethod = "card";
+
+        $("#cardModeBtn").addClass("active");
+
+        $("#cashModeBtn").removeClass("active");
+
+        $("#cashPaymentArea").hide();
+
+        $("#cashPaymentArea2").hide();
+
+        $("#cardPaymentArea").show();
+
+        updateDisplay();
+
+        $("#display").text(
+            "카드 결제를 선택했습니다."
+        );
+
+    });
+
+
+    // [click] #productList 안의 .product 선택자
+    // 상품을 클릭하면 선택 상품이 표시됨
+    $("#productList").on("click", ".product", function() {
+
+        const id = Number($(this).data("id"));
+
+        selectedProduct = products.find(function(product) {
+
+            return product.id === id;
+
+        });
+
+        if (selectedProduct.stock === 0) {
+
+            $("#display").text("해당 상품은 품절되었습니다!");
+
+            selectedProduct = null;
+
+        } else {
+
+            $("#display").text(
+                selectedProduct.name + " 선택 완료!"
+            );
+
+        }
+
+        renderProducts();
+
+        updateDisplay();
+
+    });
+
+
+    // [change] #categoryFilter 선택자
+    // 상품 종류 변경
+    $("#categoryFilter").on("change", function() {
+
+        renderProducts();
+
+    });
+
+
+    // [click] .category-link 선택자
+    // 드롭다운에서 상품 종류 선택
+    $(".category-link").on("click", function() {
+
+        const category = $(this).data("category");
+
+        $("#categoryFilter").val(category);
+
+        renderProducts();
+
+        $("#display").text(
+            category + " 상품을 보여줍니다."
+        );
+
+    });
+
+
+    // [change] #quantity 선택자
+    // 구매 수량에 따라 결제 금액 변경
+    $("#quantity").on("change", function() {
+
+        updateDisplay();
+
+    });
+
+
+    // [click] .money-btn 선택자
+    // 현금 투입 버튼
+    $(".money-btn").on("click", function() {
+
+        // 카드 모드에서는 현금 투입 불가
+        if (paymentMethod !== "cash") {
+
+            return;
+
+        }
+
+        const money = Number($(this).data("money"));
+
+        balance += money;
+
+        $("#display").text(
+            money.toLocaleString() + "원이 투입되었습니다."
+        );
+
+        updateDisplay();
+
+    });
+
+
+    // 구매 처리 함수
+    function purchaseProduct() {
+
+        // 상품 선택 여부 확인
+        if (!selectedProduct) {
+
+            $("#display").text("먼저 상품을 선택해 주세요!");
+
+            return;
+
+        }
+
+        const quantity = Number($("#quantity").val());
+
+        const total = selectedProduct.price * quantity;
+
+
+        // 재고 확인
+        if (selectedProduct.stock < quantity) {
+
+            $("#display").text("재고가 부족합니다!");
+
+            return;
+
+        }
+
+
+        // 현금 결제일 때 잔액 확인
+        if (paymentMethod === "cash" && balance < total) {
+
+            $("#display").text(
+                "금액이 부족합니다! 현금을 더 투입해주세요."
+            );
+
+            return;
+
+        }
+
+
+        // 현금 결제일 때만 잔액 차감
+        if (paymentMethod === "cash") {
+
+            balance -= total;
+
+        }
+
+
+        // 상품 재고 차감
+        selectedProduct.stock -= quantity;
+
+
+        // 상품 배출
+        $("#outletEmoji").text(
+            selectedProduct.emoji.repeat(quantity)
+        );
+
+        $("#outletMessage").text(
+            selectedProduct.name + " " +
+            quantity + "개가 나왔습니다!"
+        );
+
+
+        // 결제 방식에 따른 메시지 출력
+        if (paymentMethod === "cash") {
+
+            $("#display").text(
+                "💵 현금 결제완료! 맛있게 드세요 🍀"
+            );
+
+        } else {
+
+            $("#display").text(
+                "💳 카드결제 완료! " +
+                total.toLocaleString() +
+                "원이 결제되었습니다~"
+            );
+
+        }
+
+
+        // 구매 내역 기록
+        purchaseHistory.push(
+            selectedProduct.name + " " +
+            quantity + "개 (" +
+            (paymentMethod === "cash" ? "현금" : "카드") +
+            ")"
+        );
+
+        updatePurchaseHistory();
+
+
+        // 상품 품절 확인
+        if (selectedProduct.stock === 0) {
+
+            selectedProduct = null;
+
+        }
+
+
+        renderProducts();
+
+        updateDisplay();
+
+    }
+
+
+    // [click] 현금 구매 버튼
+    $("#buyBtn").on("click", function() {
+
+        if (paymentMethod !== "cash") {
+
+            return;
+
+        }
+
+        purchaseProduct();
+
+    });
+
+
+    // [click] 카드 구매 버튼
+    $("#cardBuyBtn").on("click", function() {
+
+        if (paymentMethod !== "card") {
+
+            return;
+
+        }
+
+        purchaseProduct();
+
+    });
+
+
+    // [click] #returnBtn 선택자
+    // 잔돈 반환 버튼
+    $("#returnBtn").on("click", function() {
+
+        // 현금 결제에서만 잔돈 반환 가능
+        if (paymentMethod !== "cash") {
+
+            return;
+
+        }
+
+        if (balance === 0) {
+
+            $("#display").text("반환할 잔액이 없습니다.");
+
+            return;
+
+        }
+
+        $("#display").text(
+            balance.toLocaleString() + "원이 반환되었습니다!"
+        );
+
+        balance = 0;
+
+        updateDisplay();
+
+    });
+
+
+    // 구매 내역 출력 함수
+    function updatePurchaseHistory() {
+
+        let html = "";
+
+        purchaseHistory.forEach(function(item, index) {
+
+            html += `<p>${index + 1}. ${item}</p>`;
+
+        });
+
+        $("#purchaseList").html(html);
+
+    }
+
+
+    // [input] #reviewText 선택자
+    // 후기를 입력할 때마다 글자 수를 실시간으로 표시함
+    $("#reviewText").on("input", function() {
+
+        const length = $(this).val().length;
+
+        $("#reviewCount").text(length + " / 200자");
+
+        if (length > 200) {
+
+            $("#reviewCount").css("color", "red");
+
+        } else {
+
+            $("#reviewCount").css("color", "#8a7565");
+
+        }
+
+    });
+
+
+    // [submit] #reviewForm 선택자
+    // 후기 등록 기능
+    $("#reviewForm").on("submit", function(event) {
+
+        event.preventDefault();
+
+        const name = $("#reviewName").val().trim();
+
+        const review = $("#reviewText").val().trim();
+
+
+        // 이름 글자 수 확인
+        if (name.length < 2 || name.length > 10) {
+
+            alert("이름은 2~10자로 입력해 주세요!");
+
+            return;
+
+        }
+
+
+        // 후기 글자 수 확인
+        if (review.length < 2 || review.length > 200) {
+
+            alert("후기는 2~200자로 입력해 주세요!");
+
+            return;
+
+        }
+
+
+        // 입력 내용을 텍스트로 출력
+        const item = $("<div>").addClass("review-item");
+
+        const writer = $("<strong>").text(name + "님의 후기");
+
+        const content = $("<p>").text(review);
+
+        item.append(writer, content);
+
+
+        if ($("#reviewList").text().trim() ===
+            "아직 후기가 없습니다ㅠㅡㅠ") {
+
+            $("#reviewList").empty();
+
+        }
+
+        $("#reviewList").append(item);
+
+        alert("후기가 등록되었습니다!");
+
+        $("#reviewName").val("");
+
+        $("#reviewText").val("");
+
+        // 글자 수도 초기화
+        $("#reviewCount").text("0 / 200자");
+
+        $("#reviewCount").css("color", "#8a7565");
+
+    });
+
+
+    // 최초 실행
+    renderProducts();
+
+    updateDisplay();
+
+    $("#cashPaymentArea").show();
+
+    $("#cashPaymentArea2").show();
+
+    $("#cardPaymentArea").hide();
+
+});
+</script>
+
+</body>
+</html>
